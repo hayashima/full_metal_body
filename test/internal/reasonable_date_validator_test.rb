@@ -36,6 +36,15 @@ class FullMetalBody::Internal::ReasonableDateValidatorTest < ActiveSupport::Test
     assert subject.valid?
   end
 
+  test 'it should raise when configured format omits the year.' do
+    @value = '02/28'
+    @options = { format: '%m/%d', minimum: '2020-01-01', maximum: '2030-12-31' }
+
+    error = assert_raises(ArgumentError) { subject }
+
+    assert_equal ':format must include a year directive', error.message
+  end
+
   test 'it should raise when format is not a string.' do
     @value = '2020-01-01'
     @options = { format: 123 }

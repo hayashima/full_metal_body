@@ -50,6 +50,7 @@ module FullMetalBody
         if options[:allowed_extensions]
           extensions = options[:allowed_extensions].map(&:downcase)
           filename = value.original_filename.to_s
+          return record.errors.add(attribute, :invalid_filename) unless filename.valid_encoding?
           return record.errors.add(attribute, :invalid_filename) if filename.match?(/[[:cntrl:]]/)
 
           filename = File.basename(filename).downcase

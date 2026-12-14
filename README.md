@@ -153,7 +153,7 @@ Place type-specific options under `options`.
 Additional details:
 
 * Strings must be valid UTF-8. Control characters are rejected except line breaks and horizontal tabs. Specify `pattern` as a Ruby regular expression string, not a `/.../` literal.
-* For dates, `format` uses Ruby `Date` directives, such as `'%Y-%m-%d'`. Quote ISO 8601 strings used for `minimum` and `maximum`.
+* For dates, `format` uses Ruby `Date` directives, such as `'%Y-%m-%d'`, and must include a year directive. Values whose parsed components omit a year are rejected. Quote ISO 8601 strings used for `minimum` and `maximum`.
 * Boolean values are `true`, `false`, and the strings `"1"`, `"t"`, `"T"`, `"true"`, `"TRUE"`, `"on"`, `"ON"`, `"0"`, `"f"`, `"F"`, `"false"`, `"FALSE"`, `"off"`, or `"OFF"` by default. Native `true` and `false` remain accepted when custom values are configured.
 * `content_type` checks the upload's declared value, not the file contents. `allowed_extensions` is case-insensitive; an empty array rejects all files, while `nil` leaves the extension unrestricted. Compound suffixes such as `.tar.gz` are supported. When extension restrictions are configured, filenames containing control characters are rejected.
 * String values for `number`, `date`, and `boolean` are also checked by the default string rules.

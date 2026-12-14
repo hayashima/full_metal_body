@@ -77,6 +77,18 @@ class FullMetalBody::Internal::InputFileValidatorTest < ActiveSupport::TestCase
     end
   end
 
+  test 'it should reject filenames with invalid encoding when extensions are restricted.' do
+    @value = ActionDispatch::Http::UploadedFile.new(
+      filename: "photo\xFF.png".force_encoding(Encoding::UTF_8),
+      type: 'image/png',
+      tempfile: StringIO.new('image')
+    )
+    @options = { allowed_extensions: ['.png'] }
+
+    assert_not subject.valid?
+    assert subject.errors.of_kind?(:attribute, :invalid_filename)
+  end
+
   test 'it should raise when allowed_extensions is not an array of extensions.' do
     @options = { allowed_extensions: ['png'] }
     error = assert_raises(ArgumentError) { subject }

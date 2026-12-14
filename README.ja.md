@@ -153,7 +153,7 @@ FullMetalBodyは値を検証しますが、RailsのStrong Parametersの代わり
 追加の注意点:
 
 - `string`は有効なUTF-8である必要があります。改行と水平タブ以外の制御文字は拒否します。`pattern`には`/.../`ではなくRuby正規表現を文字列で指定してください。
-- `date`の`format`には`'%Y-%m-%d'`のようなRubyの`Date`形式を指定します。`minimum`と`maximum`は引用符で囲んだISO 8601形式にしてください。
+- `date`の`format`には`'%Y-%m-%d'`のようなRubyの`Date`形式を指定し、年を表すディレクティブを含めてください。解析結果に年が含まれない値は拒否されます。`minimum`と`maximum`は引用符で囲んだISO 8601形式にしてください。
 - `boolean`はデフォルトで`true`、`false`および`"1"`、`"t"`、`"T"`、`"true"`、`"TRUE"`、`"on"`、`"ON"`、`"0"`、`"f"`、`"F"`、`"false"`、`"FALSE"`、`"off"`、`"OFF"`を受け付けます。独自値を設定してもBooleanの`true`と`false`は受け付けます。
 - `file`の`content_type`は申告された値を確認し、ファイルの実データは確認しません。`allowed_extensions`は大文字小文字を区別せず、`.tar.gz`のような複合サフィックスにも対応します。空配列は全ファイルを拒否し、`nil`は拡張子を制限しません。拡張子を制限した場合、ファイル名に制御文字を含むアップロードは拒否します。
 - `number`、`date`、`boolean`に文字列を渡すと、デフォルトの`string`ルールでも検証します。

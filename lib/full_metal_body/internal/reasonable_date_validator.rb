@@ -33,6 +33,9 @@ module FullMetalBody
         return unless value.is_a?(String)
 
         if options[:format]
+          components = Date._strptime(value, options[:format])
+          return unless components && (components.key?(:year) || components.key?(:cwyear))
+
           date = Date.strptime(value, options[:format])
           return date if date.strftime(options[:format]) == value
 
@@ -54,8 +57,15 @@ module FullMetalBody
 
       def validate_format!(format)
         sample_date = Date.new(2000, 1, 2)
-        Date.strptime(sample_date.strftime(format), format)
+        formatted_date = sample_date.strftime(format)
+        Date.strptime(formatted_date, format)
+        components = Date._strptime(formatted_date, format)
+        return if components && (components.key?(:year) || components.key?(:cwyear))
+
+        raise ArgumentError, ":format must include a year directive"
       rescue ArgumentError, TypeError => error
+        raise error if error.message == ":format must include a year directive"
+
         raise ArgumentError, ":format must be a valid date format (#{error.message})"
       end
 

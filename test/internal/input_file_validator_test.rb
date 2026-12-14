@@ -61,16 +61,20 @@ class FullMetalBody::Internal::InputFileValidatorTest < ActiveSupport::TestCase
     assert subject.errors.of_kind?(:attribute, :invalid_extension)
   end
 
-  test 'it should reject a NUL-containing filename when extensions are restricted.' do
-    @value = ActionDispatch::Http::UploadedFile.new(
-      filename: "mandrill\0.png",
-      type: 'image/png',
-      tempfile: StringIO.new(file_fixture('images/mandrill.png').read)
-    )
+  test 'it should reject filenames containing control characters when extensions are restricted.' do
     @options = { allowed_extensions: ['.png'] }
 
-    assert_not subject.valid?
-    assert subject.errors.of_kind?(:attribute, :invalid_extension)
+    ["\0", "\r", "\n", "\t", "\u0001"].each do |control_character|
+      @value = ActionDispatch::Http::UploadedFile.new(
+        filename: "mandrill#{control_character}.png",
+        type: 'image/png',
+        tempfile: StringIO.new(file_fixture('images/mandrill.png').read)
+      )
+
+      assert_not subject.valid?
+      assert subject.errors.of_kind?(:attribute, :invalid_filename)
+      @subject = nil
+    end
   end
 
   test 'it should raise when allowed_extensions is not an array of extensions.' do

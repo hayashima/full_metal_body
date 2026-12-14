@@ -36,6 +36,22 @@ class FullMetalBody::InputValidationTest < ActiveSupport::TestCase
     it_is_invalid_with_whitelist
   end
 
+  test 'it should keep validator options isolated between instances.' do
+    number_validation = FullMetalBody::InputValidation.new(
+      ['key'],
+      '5',
+      'key' => { 'type' => 'number', 'options' => { 'greater_than' => 10 } }
+    )
+    string_validation = FullMetalBody::InputValidation.new(
+      ['key'],
+      '5',
+      'key' => { 'type' => 'string' }
+    )
+
+    assert_not number_validation.valid?
+    assert string_validation.valid?
+  end
+
   test 'it should be succeeded when whitelist with options is valid.' do
     @keys = ['key']
     @value = 'a' * 5

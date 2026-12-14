@@ -4,6 +4,7 @@ module FullMetalBody
     class InputStringValidator < ActiveModel::EachValidator
 
       DEFAULT_MAX_LENGTH = 1024
+      ERROR_VALUE_MAX_BYTES = 1024
 
       def check_validity!
         if options[:max_length]
@@ -71,7 +72,7 @@ module FullMetalBody
       end
 
       def byteslice(value)
-        value.byteslice(0, 1024)
+        value.byteslice(0, ERROR_VALUE_MAX_BYTES).scrub
       end
 
     end

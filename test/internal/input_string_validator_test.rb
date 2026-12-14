@@ -27,6 +27,21 @@ class FullMetalBody::Internal::InputStringValidatorTest < ActiveSupport::TestCas
     assert_not subject.valid?
   end
 
+  test 'it should scrub a multibyte character split at the error value byte limit' do
+    @value = "あ" * 1025
+    @options = nil
+    assert_not subject.valid?
+
+    validator = subject.class.validators_on(:attribute).find do |candidate|
+      candidate.is_a?(FullMetalBody::Internal::InputStringValidator)
+    end
+    assert_not_nil validator
+
+    error_value = validator.byteslice(@value)
+    assert error_value.valid_encoding?
+    assert_equal "あ" * 341 + "\uFFFD", error_value
+  end
+
   test 'it should passed when value.length is not exceeded max_length' do
     @value = "a" * 50
     @options = { max_length: 50 }

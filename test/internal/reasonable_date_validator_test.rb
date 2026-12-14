@@ -36,6 +36,24 @@ class FullMetalBody::Internal::ReasonableDateValidatorTest < ActiveSupport::Test
     assert subject.valid?
   end
 
+  test 'it should raise when format is not a string.' do
+    @value = '2020-01-01'
+    @options = { format: 123 }
+
+    error = assert_raises(ArgumentError) { subject }
+
+    assert_equal ':format must be a String', error.message
+  end
+
+  test 'it should raise when format cannot parse a sample date.' do
+    @value = '2020-01-01'
+    @options = { format: '%%%' }
+
+    error = assert_raises(ArgumentError) { subject }
+
+    assert_match(/:format must be a valid date format/, error.message)
+  end
+
   test 'it should not passed when value does not match the configured format exactly.' do
     @value = '2020/2/29'
     @options = { format: '%Y/%m/%d' }
@@ -52,6 +70,33 @@ class FullMetalBody::Internal::ReasonableDateValidatorTest < ActiveSupport::Test
     @value = '2000-01-01'
     @options = { minimum: '2000-01-01' }
     assert subject.valid?
+  end
+
+  test 'it should raise when a date bound is not a string.' do
+    @value = '2020-01-01'
+    @options = { minimum: Date.new(2000, 1, 1) }
+
+    error = assert_raises(ArgumentError) { subject }
+
+    assert_equal ':minimum must be an ISO 8601 date String', error.message
+  end
+
+  test 'it should raise when a date bound is not ISO 8601.' do
+    @value = '2020-01-01'
+    @options = { maximum: 'not-a-date' }
+
+    error = assert_raises(ArgumentError) { subject }
+
+    assert_match(/:maximum must be a valid ISO 8601 date/, error.message)
+  end
+
+  test 'it should raise when the minimum date is after the maximum date.' do
+    @value = '2020-01-01'
+    @options = { minimum: '2021-01-01', maximum: '2020-12-31' }
+
+    error = assert_raises(ArgumentError) { subject }
+
+    assert_equal ':minimum must be on or before :maximum', error.message
   end
 
   test 'it should not passed when value is earlier than the configured minimum date.' do

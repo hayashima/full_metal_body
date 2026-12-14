@@ -3,6 +3,23 @@ module FullMetalBody
 
     class ReasonableDateValidator < ActiveModel::EachValidator
 
+      # Validates validator options during ActiveModel::EachValidator initialization.
+      # @raise [ArgumentError] if an option has an invalid value or type
+      def check_validity!
+        format = options[:format]
+        if options.key?(:format) && !format.nil?
+          raise ArgumentError, ":format must be a String" unless format.is_a?(String)
+
+          validate_format!(format)
+        end
+
+        @minimum_date = parse_bound!(:minimum, options[:minimum])
+        @maximum_date = parse_bound!(:maximum, options[:maximum])
+        if @minimum_date && @maximum_date && @minimum_date > @maximum_date
+          raise ArgumentError, ":minimum must be on or before :maximum"
+        end
+      end
+
       def validate_each(record, attribute, value)
         return if value.blank?
 
@@ -30,12 +47,30 @@ module FullMetalBody
       end
 
       def date_within_bounds?(date)
-        minimum = Date.iso8601(options[:minimum]) if options[:minimum]
-        maximum = Date.iso8601(options[:maximum]) if options[:maximum]
+        return true unless @minimum_date || @maximum_date
 
-        return true unless minimum || maximum
+        (@minimum_date..@maximum_date).cover?(date)
+      end
 
-        (minimum..maximum).cover?(date)
+      def validate_format!(format)
+        sample_date = Date.new(2000, 1, 2)
+        Date.strptime(sample_date.strftime(format), format)
+      rescue ArgumentError, TypeError => error
+        raise ArgumentError, ":format must be a valid date format (#{error.message})"
+      end
+
+      def parse_bound!(bound_name, value)
+        return if value.nil?
+
+        unless value.is_a?(String)
+          raise ArgumentError, ":#{bound_name} must be an ISO 8601 date String"
+        end
+
+        begin
+          Date.iso8601(value)
+        rescue ArgumentError, TypeError => error
+          raise ArgumentError, ":#{bound_name} must be a valid ISO 8601 date (#{error.message})"
+        end
       end
 
     end

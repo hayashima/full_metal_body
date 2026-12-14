@@ -33,7 +33,9 @@ module FullMetalBody
         minimum = Date.iso8601(options[:minimum]) if options[:minimum]
         maximum = Date.iso8601(options[:maximum]) if options[:maximum]
 
-        (!minimum || date >= minimum) && (!maximum || date <= maximum)
+        return true unless minimum || maximum
+
+        (minimum..maximum).cover?(date)
       end
 
     end

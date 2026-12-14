@@ -6,6 +6,8 @@ module FullMetalBody
       DEFAULT_MAX_LENGTH = 1024
       ERROR_VALUE_MAX_BYTES = 1024
 
+      # Validates validator options during ActiveModel::EachValidator initialization.
+      # @raise [ArgumentError] if an option has an invalid value or type
       def check_validity!
         if options[:max_length]
           value = options[:max_length]
@@ -22,6 +24,8 @@ module FullMetalBody
           begin
             Regexp.new("\\A(?:#{value})\\z")
           rescue RegexpError
+            # In extended mode, a trailing comment can consume the closing anchor.
+            # Retry with a newline so the anchor is parsed after the comment.
             Regexp.new("\\A(?:#{value}\n)\\z")
           end
       rescue RegexpError => error

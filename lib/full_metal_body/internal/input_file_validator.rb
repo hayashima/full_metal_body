@@ -5,6 +5,8 @@ module FullMetalBody
       DEFAULT_CONTENT_TYPES = '*'.freeze
       DEFAULT_FILE_SIZE = 100.megabytes
 
+      # Validates validator options during ActiveModel::EachValidator initialization.
+      # @raise [ArgumentError] if an option has an invalid value or type
       def check_validity!
         if options[:content_type]
           value = options[:content_type]

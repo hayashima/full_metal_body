@@ -35,6 +35,7 @@ module FullMetalBody
       !@whitelist.dig(*@keys)
     end
 
+    # Detect a declared element type before inferring one from the runtime value.
     def array_element_type_defined?
       return false unless keys_include_array?(@keys)
 
@@ -42,6 +43,7 @@ module FullMetalBody
       type_definition.is_a?(Hash) && %w(string number date file boolean).include?(type_definition['type'])
     end
 
+    # Follow the runtime path through array properties without treating indices as schema keys.
     def type_definition_for(definition, keys)
       return unless definition.is_a?(Hash)
       return definition if keys.empty?

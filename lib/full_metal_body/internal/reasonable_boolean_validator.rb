@@ -5,6 +5,8 @@ module FullMetalBody
       TRUE_VALUES = [true, "1", "t", "T", "true", "TRUE", "on", "ON"].to_set.freeze
       FALSE_VALUES = [false, "0", "f", "F", "false", "FALSE", "off", "OFF"].to_set.freeze
 
+      # Validates validator options during ActiveModel::EachValidator initialization.
+      # @raise [ArgumentError] if an option has an invalid value or type
       def check_validity!
         %i[true_values false_values].each do |option|
           next unless options.key?(option)

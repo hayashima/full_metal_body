@@ -28,6 +28,12 @@ class FullMetalBody::DynamicWhitelistGeneratorTest < ActiveSupport::TestCase
     assert_equal({"article" => {"draft" => {"type" => "boolean"}}}, subject)
   end
 
+  test 'keys should registered whitelist when the value type is a file' do
+    @keys = %w(article image)
+    @value = upload_image
+    assert_equal({"article" => {"image" => {"type" => "file"}}}, subject)
+  end
+
   test 'keys should registered whitelist when the last key type is integer of string.' do
     @keys = %w(article comments 0)
     @value = 1

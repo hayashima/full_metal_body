@@ -76,6 +76,8 @@ module FullMetalBody
         'date'
       when TrueClass, FalseClass
         'boolean'
+      when ActionDispatch::Http::UploadedFile
+        'file'
       else
         'string'
       end

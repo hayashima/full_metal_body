@@ -142,6 +142,30 @@ class ArticlesControllerTest < ActionDispatch::IntegrationTest
     assert_redirected_to article_url(Article.last)
   end
 
+  test "should validate uploaded files when permit all is enabled" do
+    whitelist = {
+      'article' => {
+        '_permit_all' => true,
+      },
+    }
+
+    stub_whitelist(ArticlesController, whitelist) do
+      assert_difference -> { Article.count } => 1,
+                        -> { ActiveStorage::Blob.count } => 1 do
+        post articles_url, params: {
+          article: {
+            title: 'Title',
+            content: 'Content',
+            images: [fixture_file_upload('images/mandrill.png', 'image/png')],
+          },
+        }
+      end
+    end
+
+    assert_redirected_to article_url(Article.last)
+    assert Article.last.images.attached?
+  end
+
   test "should validate mixed array elements independently when permit all is enabled" do
     whitelist = {
       'article' => {

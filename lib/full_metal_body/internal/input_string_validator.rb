@@ -9,7 +9,7 @@ module FullMetalBody
       # Validates validator options during ActiveModel::EachValidator initialization.
       # @raise [ArgumentError] if an option has an invalid value or type
       def check_validity!
-        if options[:max_length]
+        if options.key?(:max_length) && !options[:max_length].nil?
           value = options[:max_length]
           raise ArgumentError, ":max_length must be a non-negative Integer" unless value.is_a?(Integer) && value >= 0
         end

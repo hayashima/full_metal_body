@@ -8,13 +8,13 @@ module FullMetalBody
       # Validates validator options during ActiveModel::EachValidator initialization.
       # @raise [ArgumentError] if an option has an invalid value or type
       def check_validity!
-        if options[:content_type]
+        if options.key?(:content_type) && !options[:content_type].nil?
           value = options[:content_type]
           unless value.is_a?(String) || (value.is_a?(Array) && value.all?(String))
             raise ArgumentError, ":content_type must be String or Array<String>"
           end
         end
-        if options[:file_size]
+        if options.key?(:file_size) && !options[:file_size].nil?
           value = options[:file_size]
           raise ArgumentError, ":file_size must be a non-negative Integer" unless value.is_a?(Integer) && value >= 0
         end

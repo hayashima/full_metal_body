@@ -54,6 +54,12 @@ class FullMetalBody::Internal::InputStringValidatorTest < ActiveSupport::TestCas
     assert_not subject.valid?
   end
 
+  test 'it should raise when max_length is false' do
+    @options = { max_length: false }
+    error = assert_raises(ArgumentError) { subject }
+    assert_equal ':max_length must be a non-negative Integer', error.message
+  end
+
   test 'it should pass when value matches pattern' do
     @value = 'AB1234'
     @options = { pattern: '[A-Z]{2}[0-9]{4}' }

@@ -101,6 +101,18 @@ class FullMetalBody::Internal::InputFileValidatorTest < ActiveSupport::TestCase
     assert_equal ':allowed_extensions must be an Array of extensions', error.message
   end
 
+  test 'it should raise when content_type is false.' do
+    @options = { content_type: false }
+    error = assert_raises(ArgumentError) { subject }
+    assert_equal ':content_type must be String or Array<String>', error.message
+  end
+
+  test 'it should raise when file_size is false.' do
+    @options = { file_size: false }
+    error = assert_raises(ArgumentError) { subject }
+    assert_equal ':file_size must be a non-negative Integer', error.message
+  end
+
   test 'it should pass when allowed_extensions is nil.' do
     @options = { allowed_extensions: nil }
     assert subject.valid?

@@ -23,11 +23,8 @@ module FullMetalBody
       @key = key
       @value = value
       set_key_type(whitelist)
-      if value_validate
-        class_eval %(
-        validates :value, #{value_validate} # validates :value, input_string: true
-      ), __FILE__, __LINE__ - 2
-      end
+      validations = value_validations
+      singleton_class.validates(:value, **validations) if validations
     end
 
     private
@@ -39,45 +36,41 @@ module FullMetalBody
       !@key_type
     end
 
-    # Which validator to validate the value with
+    # Which validators to apply to the value and the options for each.
     #
-    # @return [String] validator type
-    def value_validate
+    # @return [Hash, NilClass] validator names and options
+    def value_validations
       if @key_type.nil?
-        if @value.is_a?(ActionDispatch::Http::UploadedFile)
-          return "'full_metal_body/internal/input_file': true"
+        validator = if @value.is_a?(ActionDispatch::Http::UploadedFile)
+          :'full_metal_body/internal/input_file'
+        else
+          :'full_metal_body/internal/input_string'
         end
-
-        return "'full_metal_body/internal/input_string': true"
+        return { validator => true }
       end
 
       case @key_type['type']
       when 'string'
         options = @key_type['options']&.symbolize_keys || true
-        "'full_metal_body/internal/input_string': #{options}"
+        { :'full_metal_body/internal/input_string' => options }
       when 'number'
         options = @key_type['options']&.symbolize_keys || { allow_blank: true }
-        if @value.is_a?(Numeric)
-          "numericality: #{options}"
-        else
-          "'full_metal_body/internal/input_string': true, numericality: #{options}"
-        end
+        validations = { numericality: options }
+        validations[:'full_metal_body/internal/input_string'] = true unless @value.is_a?(Numeric)
+        validations
       when 'date'
-        if @value.is_a?(Date)
-          "'full_metal_body/internal/reasonable_date': true"
-        else
-          "'full_metal_body/internal/input_string': true, 'full_metal_body/internal/reasonable_date': true"
-        end
+        options = @key_type['options']&.symbolize_keys || true
+        validations = { :'full_metal_body/internal/reasonable_date' => options }
+        validations[:'full_metal_body/internal/input_string'] = true unless @value.is_a?(Date)
+        validations
       when 'file'
         options = @key_type['options']&.symbolize_keys || true
-        "'full_metal_body/internal/input_file': #{options}"
+        { :'full_metal_body/internal/input_file' => options }
       when 'boolean'
         options = @key_type['options']&.symbolize_keys || true
-        if [TrueClass, FalseClass].any? { |klass| @value.is_a?(klass) }
-          "'full_metal_body/internal/reasonable_boolean': #{options}"
-        else
-          "'full_metal_body/internal/input_string': true, 'full_metal_body/internal/reasonable_boolean': #{options}"
-        end
+        validations = { :'full_metal_body/internal/reasonable_boolean' => options }
+        validations[:'full_metal_body/internal/input_string'] = true unless [TrueClass, FalseClass].any? { |klass| @value.is_a?(klass) }
+        validations
       end
     end
 
